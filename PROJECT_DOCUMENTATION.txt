@@ -1,0 +1,70 @@
+=============================================================
+             SENTIC AI - PROJECT DOCUMENTATION
+=============================================================
+
+PROJECT OVERVIEW
+-----------------
+Sentic AI is a modern, premium AI-powered dashboard designed for Social Media Sentiment Intelligence. It provides a multi-page interface for text analysis, dataset processing, data visualization, and AI-generated strategic feedback. It features a complete dark purple/neon glassmorphism UI.
+
+-------------------------------------------------------------
+MODELS & TECHNOLOGIES USED
+-------------------------------------------------------------
+
+1. Custom Machine Learning Model (scikit-learn)
+   - Model Type: Logistic Regression (C=5.0, balanced class weight, multinomial)
+   - Feature Extraction: TF-IDF Vectorizer (sublinear TF, n-gram range 1-3, max features 10000)
+   - Training Setup: Trained on a synthetic dataset of 900+ labeled social media texts across Positive, Negative, and Neutral classes.
+   - Purpose: Understands contextual phrases, negations (e.g., "not good"), and multi-word sentiments.
+
+2. VADER Sentiment (NLTK)
+   - Model Type: Rule-based lexicon and sentiment analyzer.
+   - Purpose: Specifically tuned for social media contexts. Captures the intensity of sentiment based on punctuation (!!!), capitalization (GREAT), and emojis.
+
+3. Emotion Detection (Rule-Based Fallback)
+   - Setup: Originally designed for HuggingFace `DistilRoBERTa`, but due to Windows PyTorch DLL compatibility issues, currently runs on an optimized Rule-Based mapping.
+   - Purpose: Maps specific keywords and phrases to 5 main emotions: Joy, Anger, Sadness, Surprise, Disgust, and returns percentage confidences.
+   
+4. Hybrid Sentiment Engine
+   - Logic: Combines predictions from both the Custom ML Model and VADER.
+   - Conflict Resolution: If both say Positive, it's highly positive. If they conflict, the engine uses confidence thresholds to pick the most reliable interpretation (e.g., if VADER compound score is very extreme, it trusts VADER; otherwise it trusts the Custom Model).
+
+5. User Interface (Streamlit)
+   - Layout: Custom HTML/CSS styled over Streamlit components (`style.py`).
+   - Theme: Midnight dark gradient with Poppins font, transparent glassmorphism cards, CSS hover animations, and Plotly interactive dark-themed charts.
+
+-------------------------------------------------------------
+SYSTEM WORKFLOW & ARCHITECTURE
+-------------------------------------------------------------
+
+1. DATA GENERATION & TRAINING:
+   -> `data_helper.py` generates `dataset.csv` with 900 balanced samples.
+   -> `model_trainer.py` trains the Logistic Regression model using TF-IDF. 
+   -> Exports trained artifacts: `sentiment_model.pkl` and `vectorizer.pkl`.
+
+2. THE SENTIMENT ENGINE:
+   -> `sentiment_engine.py` handles user input.
+   -> It loads the custom `.pkl` models and initializes the VADER analyzer.
+   -> Function `analyze(text)` runs parallel inference on the text, returning a structured dictionary containing Custom Model prediction, VADER prediction, Hybrid Verdict, Sarcasm Flag, and Emotion Spectrum calculations.
+   -> Generates strategic action-oriented responses using `generate_feedback()`.
+
+3. FRONTEND NAVIGATION FLOW (`app.py`):
+   -> Main Page: Provides high-level overview metrics and fast navigation.
+   -> Sentiment Analyzer: Single-input analysis, visualizing model breakdown and emotion bars.
+   -> Insights Dashboard: Reads the training CSV and displays aggregate sentiment distributions and volume trends using Plotly.
+   -> Dataset Analyzer: Accepts bulk `.txt` uploads, runs sentiment inference on every row, returns statistical distribution, and extracts highest/lowest sentiment statements.
+   -> AI Feedback: Connects to the last analyzed result and outputs detailed strategic recommendations.
+
+-------------------------------------------------------------
+FILE STRUCTURE SUMMARY
+-------------------------------------------------------------
+- app.py               : Main Streamlit application and page routing.
+- style.py             : Premium CSS styling (glassmorphism, gradients, fixes).
+- sentiment_engine.py  : Core inference class (Hybrid Logic + Emotion Detection).
+- model_trainer.py     : Scikit-learn training script for Logistic Regression.
+- data_helper.py       : Script to generate the synthetic balanced CSV dataset.
+- dataset.csv          : The generated training data.
+- sentiment_model.pkl  : Saved weights for the Logistic Regression model.
+- vectorizer.pkl       : Saved TF-IDF vocabulary and weights.
+- requirements.txt     : Project dependencies.
+
+=============================================================
